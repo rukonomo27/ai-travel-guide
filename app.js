@@ -1,8 +1,9 @@
 /* ===========================
-   旅のしおり AI — アプリロジック (Gemini版)
+   旅のしおり AI — アプリロジック (Claude版)
    =========================== */
 
-const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent';
+const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
+const CLAUDE_MODEL = 'claude-haiku-4-5-20251001';
 
 // ---- サンプル場所データ ----
 const SAMPLES = {
@@ -87,7 +88,7 @@ let uploadedMimeType = 'image/jpeg';
 
 // ---- 初期化 ----
 document.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('gemini_api_key');
+  const saved = localStorage.getItem('claude_api_key');
   if (saved) {
     document.getElementById('apiKeyInput').value = saved;
     showApiStatus('ok', '✓ APIキーが読み込まれました');
@@ -110,11 +111,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // ---- APIキー保存 ----
 function saveApiKey() {
   const key = document.getElementById('apiKeyInput').value.trim();
-  if (key.length < 10) {
-    showApiStatus('err', '⚠ 有効なAPIキーを入力してください');
+  if (!key.startsWith('sk-ant-')) {
+    showApiStatus('err', '⚠ Claude APIキーは sk-ant- から始まります');
     return;
   }
-  localStorage.setItem('gemini_api_key', key);
+  localStorage.setItem('claude_api_key', key);
   showApiStatus('ok', '✓ 保存しました');
 }
 
@@ -125,7 +126,7 @@ function showApiStatus(type, msg) {
 }
 
 function getApiKey() {
-  return localStorage.getItem('gemini_api_key') || document.getElementById('apiKeyInput').value.trim();
+  return localStorage.getItem('claude_api_key') || document.getElementById('apiKeyInput').value.trim();
 }
 
 // ---- ファイル選択 ----
@@ -184,8 +185,8 @@ function hideResult() {
 // ---- メイン解析処理 ----
 async function analyze() {
   const apiKey = getApiKey();
-  if (!apiKey || apiKey.length < 10) {
-    showApiStatus('err', '⚠ APIキーを入力・保存してください');
+  if (!apiKey || !apiKey.startsWith('sk-ant-')) {
+    showApiStatus('err', '⚠ Claude APIキーを入力・保存してください');
     document.getElementById('apiKeyInput').focus();
     return;
   }
@@ -215,12 +216,16 @@ async function analyze() {
   }, 1500);
 
   try {
-    let parts;
+    let content;
 
     if (uploadedImageBase64) {
-      parts = [
-        { inlineData: { mimeType: uploadedMimeType, data: uploadedImageBase64 } },
+      content = [
         {
+          type: 'image',
+          source: { type: 'base64', media_type: uploadedMimeType, data: uploadedImageBase64 }
+        },
+        {
+          type: 'text',
           text: `この写真に写っている建物・場所・観光地・ランドマークを特定してください。
 そしてその場所について、旅行者向けに以下を日本語でガイドしてください：
 ・場所の名前と所在地
@@ -234,15 +239,24 @@ async function analyze() {
         }
       ];
     } else if (selectedSample) {
-      parts = [{ text: SAMPLES[selectedSample].prompt }];
+      content = [{ type: 'text', text: SAMPLES[selectedSample].prompt }];
     } else {
       throw new Error('写真またはサンプル場所を選択してください');
     }
 
-    const response = await fetch(`${GEMINI_ENDPOINT}?key=${apiKey}`, {
+    const response = await fetch(CLAUDE_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts }] })
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: CLAUDE_MODEL,
+        max_tokens: 1024,
+        messages: [{ role: 'user', content }]
+      })
     });
 
     if (!response.ok) {
@@ -251,7 +265,7 @@ async function analyze() {
     }
 
     const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '解説を取得できませんでした。';
+    const text = data.content?.[0]?.text || '解説を取得できませんでした。';
 
     const placeMatch = text.match(/【(.+?)】/);
     const placeName = placeMatch ? placeMatch[1] : (selectedSample ? SAMPLES[selectedSample].name : '場所を特定しました');

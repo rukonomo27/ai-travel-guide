@@ -29,7 +29,7 @@
       </div>
       <div class="header-text">
         <h1 class="app-title"><em>旅のしおり</em> <span class="title-ai">AI</span></h1>
-        <p class="app-tagline">TRAVEL GUIDE &nbsp;·&nbsp; POWERED BY GEMINI</p>
+        <p class="app-tagline">TRAVEL GUIDE &nbsp;·&nbsp; POWERED BY CLAUDE</p>
       </div>
     </header>
 
@@ -39,20 +39,20 @@
       <section class="card api-section">
         <div class="section-label">
           <span class="label-line"></span>
-          <span>GEMINI API キー</span>
+          <span>CLAUDE API キー</span>
           <span class="label-line"></span>
         </div>
         <div class="api-input-row">
           <input
             type="password"
             id="apiKeyInput"
-            placeholder="AIza..."
+            placeholder="sk-ant-..."
             class="text-input"
           />
           <button class="btn-save" onclick="saveApiKey()">保存</button>
         </div>
         <p class="api-hint">
-          <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a> で無料取得できます。ローカルストレージに保存されます。
+          <a href="https://console.anthropic.com/settings/keys" target="_blank">Anthropic Console</a> でAPIキーを取得できます。ローカルストレージに保存されます。
         </p>
         <div class="api-status" id="apiStatus"></div>
       </section>
@@ -179,7 +179,7 @@
 
     <footer class="app-footer">
       <span class="footer-rule"></span>
-      <p>Powered by <strong>Google Gemini</strong> &nbsp;·&nbsp; 旅のしおり AI</p>
+      <p>Powered by <strong>Anthropic Claude</strong> &nbsp;·&nbsp; 旅のしおり AI</p>
       <span class="footer-rule"></span>
     </footer>
 
