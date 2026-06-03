@@ -277,7 +277,7 @@ async function analyze() {
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
         ${escapeHtml(placeName)}
       </div>
-      <p class="guide-text">${renderText(bodyText)}</p>
+      <div class="guide-text">${renderText(bodyText)}</div>
     `;
     guideStatus.innerHTML = '✦ ご案内完了';
 
@@ -305,9 +305,8 @@ function escapeHtml(str) {
 
 function renderText(str) {
   return escapeHtml(str)
-    .replace(/^#{1,3}\s*/gm, '')           // # 見出し記号を除去
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') // **太字**
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')  // *斜体*
-    .replace(/\n{2,}/g, '</p><p>')         // 段落区切り
-    .replace(/\n/g, '<br>');               // 改行
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
 }
